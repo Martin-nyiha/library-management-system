@@ -1,0 +1,43 @@
+{
+  "info": {
+    "name": "Library Management API",
+    "description": "CRUD, filtering, pagination, and authentication requests for the library API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "bookId", "value": "1" },
+    { "key": "genreId", "value": "1" },
+    { "key": "genreSlug", "value": "sample-genre" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Register patron", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Patron\",\n  \"email\": \"patron@example.com\",\n  \"password\": \"password123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/register" } },
+        { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"password123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/login" } }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        { "name": "List books (filter and paginate)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/books?genreId={{genreId}}&search=river&page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["books"], "query": [{ "key": "genreId", "value": "{{genreId}}" }, { "key": "search", "value": "river" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } } },
+        { "name": "Get book", "request": { "method": "GET", "url": "{{baseUrl}}/books/{{bookId}}" } },
+        { "name": "Create book (librarian)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Sample Book\",\n  \"author\": \"Sample Author\",\n  \"isbn\": \"9781234567890\",\n  \"totalCopies\": 3,\n  \"genreId\": {{genreId}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/books" } },
+        { "name": "Update book (librarian)", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Sample Book\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/books/{{bookId}}" } },
+        { "name": "Delete book (librarian)", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/books/{{bookId}}" } }
+      ]
+    },
+    {
+      "name": "Genres",
+      "item": [
+        { "name": "List genres", "request": { "method": "GET", "url": "{{baseUrl}}/genres" } },
+        { "name": "Get genre", "request": { "method": "GET", "url": "{{baseUrl}}/genres/{{genreId}}" } },
+        { "name": "Create genre", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Genre\",\n  \"slug\": \"{{genreSlug}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/genres" } },
+        { "name": "Update genre", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Genre\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/genres/{{genreId}}" } },
+        { "name": "Delete genre", "request": { "method": "DELETE", "url": "{{baseUrl}}/genres/{{genreId}}" } }
+      ]
+    }
+  ]
+}

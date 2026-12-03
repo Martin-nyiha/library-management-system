@@ -1,9 +1,23 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
+  const librarianPassword = process.env.LIBRARIAN_PASSWORD;
+  if (librarianEmail && librarianPassword) {
+    const password = await bcrypt.hash(librarianPassword, 12);
+    await prisma.user.upsert({
+      where: { email: librarianEmail },
+      update: { name: 'Library Staff', password, role: 'LIBRARIAN' },
+      create: { name: 'Library Staff', email: librarianEmail, password, role: 'LIBRARIAN' },
+    });
+  } else {
+    console.warn('Skipping librarian seed: set both LIBRARIAN_EMAIL and LIBRARIAN_PASSWORD in api/.env');
+  }
+
   const genreData = [
     { name: 'Fiction', slug: 'fiction' },
     { name: 'Science', slug: 'science' },

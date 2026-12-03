@@ -112,3 +112,7 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Authentication and librarian setup
+
+Set `JWT_SECRET` to a long random value in `.env`. To seed a librarian account for book-management requests, set `LIBRARIAN_EMAIL` and `LIBRARIAN_PASSWORD` before running `npx prisma db seed`. Public registration always creates a `PATRON`; only a librarian account created through this trusted seed process can manage books. Log in with `POST /auth/login` and send the returned token as `Authorization: Bearer <token>` for book create, update, and delete requests.

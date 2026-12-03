@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
+import { TodosModule } from './todos/todos.module';
+import { GenresModule } from './genres/genres.module';
+import { BooksModule } from './books/books.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, TodosModule, GenresModule, BooksModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })

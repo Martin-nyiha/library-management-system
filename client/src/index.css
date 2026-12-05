@@ -19,6 +19,54 @@ body {
   min-height: 100vh;
 }
 
+.site-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem max(1rem, calc((100% - 1200px) / 2));
+  color: #f8fafc;
+  background: #1e293b;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 18%);
+}
+
+.site-navbar a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-navbar a:hover,
+.site-navbar a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-navbar button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #1e293b;
+  background: #f8fafc;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.site-navbar button:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+.site-navbar button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
 main {
   width: min(100% - 2rem, 1200px);
   margin: 0 auto;
@@ -87,4 +135,68 @@ main > label {
     width: min(100% - 1.25rem, 1200px);
     padding-top: 1.25rem;
   }
+}
+main form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 460px;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 8px #0f172a0d;
+}
+
+main form label {
+  margin: 0;
+  font-weight: 600;
+}
+
+main form input,
+main form select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+main button {
+  width: fit-content;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: #1d4ed8;
+  font: inherit;
+  cursor: pointer;
+}
+
+main button:hover {
+  background: #1e40af;
+}
+
+main button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+main ul {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 800px;
+  padding: 0;
+  list-style: none;
+}
+
+main li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
 }

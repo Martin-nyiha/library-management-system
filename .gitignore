@@ -1,0 +1,12 @@
+# secrets and local env files
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Postman local workspace data
+.postman/

@@ -1,176 +1,180 @@
 # Library Management System
 
-A NestJS + Prisma + PostgreSQL API for managing a library's book catalogue.
+> A full-stack web app that helps readers find books, manage a reading list, borrow books and book study spaces, with a librarian admin area and a book review and star rating feature.
 
-## Setup
+**Live app (frontend):** https://YOUR-FRONTEND-URL
+**Live API (backend):** https://YOUR-BACKEND-URL
+**Repository:** https://github.com/YOUR-USERNAME/library-management-system
 
-1. `cd api`
-2. `npm install`
-3. Copy `.env.example` to `.env` and add your PostgreSQL connection string
-4. `npx prisma migrate dev`
-5. `npx prisma db seed`
-6. `npm run start:dev`
+---
 
-## Schema Decisions
+## 1. Why This Project Matters (UN SDG Alignment)
 
-**Why Book references Genre instead of embedding it.**
-PostgreSQL is a relational database, so related data lives in separate
-tables linked by foreign keys. Each Book stores a `genreId` that points to
-a row in the Genre table, rather than copying the genre's details inside
-every book.
+This project supports **SDG 4: Quality Education** (and optionally **SDG 10: Reduced Inequalities**).
 
-This keeps genre data in exactly one place. If a genre is renamed, one row
-is updated and every book reflects the change. Embedding the genre in each
-book would duplicate it hundreds of times, which wastes space and risks
-inconsistencies (for example "Sci-Fi" in one book and "Science Fiction" in
-another). The foreign key also lets the database enforce that a book can
-never point to a genre that does not exist.
+- **Access to learning:** anyone can search a catalog, save a reading list and request books online.
+- **Shared study spaces:** patrons can book study spaces fairly, with no double-booking.
+- **Better choices:** book reviews and star ratings help readers find quality books.
+- **Fair service:** role-based access keeps librarian tools separate from patron tools.
 
-**Why a Role enum on User.**
-Limiting roles to PATRON and LIBRARIAN at the database level prevents
-invalid values and makes permission checks simple later on.
+*(Edit these points so they match what your app really does.)*
 
-## Deliverables
+---
 
-| Requirement | File |
+## 2. Features
+
+| Area | What users can do |
 |---|---|
-| Schema (Role enum, User, Genre, Book) | `api/prisma/schema.prisma` |
-| Seed script (4 genres, 16 books) | `api/prisma/seed.ts` |
-| PrismaService | `api/src/prisma/prisma.service.ts` |
-| Environment placeholder | `api/.env.example` |
+| Authentication | Register, log in, JWT-protected routes, patron and librarian roles |
+| Catalog | Browse, search and filter books by genre |
+| Reading list | Add and remove books from a personal reading list |
+| Borrow requests | Request a book and track status (requested, approved, returned) |
+| Overdue fines | Fine calculated on the backend for late returns |
+| Space booking | Book a study space for a date and time, with overlap prevention |
+| Admin tools | Manage books, approve borrow requests, manage bookings |
+| **Advanced feature: Reviews and star ratings** | Rate books 1–5 stars, write a comment, see average rating on each book |
 
-### `api/prisma/schema.prisma`
+---
 
-```prisma
-generator client {
-  provider = "prisma-client-js"
-}
+## 3. Tech Stack
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, React Router |
+| Backend | NestJS, TypeScript |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Auth | JWT, Guards, role decorator |
+| Validation | class-validator, ValidationPipe |
+| Testing | Jest, Supertest |
+| Hosting | Render (API), Vercel (client), YOUR-DB-HOST (database) |
 
-enum Role {
-  PATRON
-  LIBRARIAN
-}
+---
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String
-  password  String
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-}
+## 4. Screenshots
 
-model Genre {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-  slug  String @unique
-  books Book[]
-}
+| Page | Screenshot |
+|---|---|
+| Home / catalog | ![Catalog](docs/screenshots/catalog.png) |
+| Book detail with reviews | ![Book detail](docs/screenshots/book-detail.png) |
+| Star rating on book cards | ![Ratings](docs/screenshots/ratings.png) |
+| Reading list | ![Reading list](docs/screenshots/reading-list.png) |
+| Space booking | ![Booking](docs/screenshots/booking.png) |
+| Admin dashboard | ![Admin](docs/screenshots/admin.png) |
 
-model Book {
-  id              Int    @id @default(autoincrement())
-  title           String
-  author          String
-  isbn            String @unique
-  totalCopies     Int    @default(1)
-  availableCopies Int    @default(1)
-  genreId         Int
-  genre           Genre  @relation(fields: [genreId], references: [id])
-}
-```
+---
 
-### `api/prisma/seed.ts`
-
-```ts
-import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-async function main() {
-  const genreData = [
-    { name: 'Fiction', slug: 'fiction' },
-    { name: 'Science', slug: 'science' },
-    { name: 'History', slug: 'history' },
-    { name: 'Technology', slug: 'technology' },
-  ];
-
-  const genres: Record<string, number> = {};
-  for (const g of genreData) {
-    const genre = await prisma.genre.upsert({
-      where: { slug: g.slug },
-      update: {},
-      create: g,
-    });
-    genres[g.slug] = genre.id;
-  }
-
-  const books = [
-    { title: 'Things Fall Apart', author: 'Chinua Achebe', isbn: '9780385474542', genre: 'fiction' },
-    { title: 'Weep Not, Child', author: "Ngũgĩ wa Thiong'o", isbn: '9780435908300', genre: 'fiction' },
-    { title: 'The River Between', author: "Ngũgĩ wa Thiong'o", isbn: '9780435905484', genre: 'fiction' },
-    { title: 'Half of a Yellow Sun', author: 'Chimamanda Ngozi Adichie', isbn: '9781400095209', genre: 'fiction' },
-    { title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '9780553380163', genre: 'science' },
-    { title: 'The Selfish Gene', author: 'Richard Dawkins', isbn: '9780198788607', genre: 'science' },
-    { title: 'Cosmos', author: 'Carl Sagan', isbn: '9780345539434', genre: 'science' },
-    { title: 'The Gene', author: 'Siddhartha Mukherjee', isbn: '9781476733500', genre: 'science' },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '9780062316110', genre: 'history' },
-    { title: 'Guns, Germs, and Steel', author: 'Jared Diamond', isbn: '9780393317558', genre: 'history' },
-    { title: 'Long Walk to Freedom', author: 'Nelson Mandela', isbn: '9780316548182', genre: 'history' },
-    { title: 'The Fate of Africa', author: 'Martin Meredith', isbn: '9781610391795', genre: 'history' },
-    { title: 'Clean Code', author: 'Robert C. Martin', isbn: '9780132350884', genre: 'technology' },
-    { title: 'The Pragmatic Programmer', author: 'Andrew Hunt', isbn: '9780135957059', genre: 'technology' },
-    { title: 'Eloquent JavaScript', author: 'Marijn Haverbeke', isbn: '9781593279509', genre: 'technology' },
-    { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', isbn: '9781449373320', genre: 'technology' },
-  ];
-
-  for (const b of books) {
-    await prisma.book.upsert({
-      where: { isbn: b.isbn },
-      update: {},
-      create: {
-        title: b.title,
-        author: b.author,
-        isbn: b.isbn,
-        totalCopies: 3,
-        availableCopies: 3,
-        genreId: genres[b.genre],
-      },
-    });
-  }
-
-  console.log('Seeding finished.');
-}
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
-```
-
-### `api/src/prisma/prisma.service.ts`
-
-```ts
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
-
-@Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit {
-  async onModuleInit() {
-    await this.$connect();
-  }
-}
-```
-
-### `api/.env.example`
+## 5. Project Structure
 
 ```
-DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+library-management-system/
+├── api/        NestJS backend (Prisma, auth, books, reviews, bookings...)
+├── client/     React frontend
+├── docs/       Postman collection and screenshots
+├── README.md
+└── DEPLOYMENT.md
 ```
+
+---
+
+## 6. Setup Instructions (Run Locally)
+
+### Requirements
+- Node.js 18 or newer
+- PostgreSQL (local or hosted)
+- Git
+
+### Steps
+
+**1. Clone the repo**
+```bash
+git clone https://github.com/YOUR-USERNAME/library-management-system.git
+cd library-management-system
+```
+
+**2. Set up the backend**
+```bash
+cd api
+npm install
+cp .env.example .env
+```
+Edit `api/.env`:
+```
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/library"
+JWT_SECRET="choose-a-long-random-string"
+FRONTEND_URL="http://localhost:5173"
+```
+Then run:
+```bash
+npx prisma migrate dev
+npx prisma db seed
+npm run start:dev
+```
+The API runs at `http://localhost:3000`.
+
+**3. Set up the frontend** (in a new terminal)
+```bash
+cd client
+npm install
+```
+Create `client/.env`:
+```
+VITE_API_URL=http://localhost:3000
+```
+Then run:
+```bash
+npm run dev
+```
+The app runs at `http://localhost:5173`.
+
+### Demo accounts (from seed data)
+
+| Role | Email | Password |
+|---|---|---|
+| Librarian | librarian@example.com | CHANGE-ME |
+| Patron | patron@example.com | CHANGE-ME |
+
+---
+
+## 7. Running the Tests
+
+```bash
+cd api
+npm run test        # unit tests (mocked Prisma)
+npm run test:e2e    # end-to-end tests (Supertest)
+```
+
+**What is tested:**
+- Role checks: a patron cannot use librarian-only routes (returns 403)
+- Booking conflicts: overlapping bookings are rejected
+- Fine calculation: correct amount for late returns
+- Reviews: duplicate review rejected, rating limited to 1–5, average rating correct
+
+---
+
+## 8. API Overview
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | /auth/register | Public | Create account |
+| POST | /auth/login | Public | Log in, get JWT |
+| GET | /books | Public | List and search books |
+| POST | /books | Librarian | Add a book |
+| POST | /books/:id/reviews | Patron | Add a star rating and comment |
+| GET | /books/:id/reviews | Public | List reviews for a book |
+| ... | ... | ... | *(add the rest of your routes)* |
+
+A full Postman collection is in `docs/postman_collection.json`.
+
+---
+
+## 9. Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the steps taken and problems solved.
+
+---
+
+## 10. Author
+
+**Your Name**: solo project, built end to end (backend, frontend, tests, deployment, documentation).
+

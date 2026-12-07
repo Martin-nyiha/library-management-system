@@ -17,6 +17,7 @@ model User {
   borrowRequests BorrowRequest[]
 
   bookings Booking[]
+  reviews Review[]
 }
 
 model Genre {
@@ -37,6 +38,7 @@ model Book {
   genre           Genre  @relation(fields: [genreId], references: [id])
 
   borrowRequests BorrowRequest[]
+  reviews Review[]
 }
 
 enum Role {
@@ -103,4 +105,20 @@ model Booking {
 
   user  User  @relation(fields: [userId], references: [id])
   space Space @relation(fields: [spaceId], references: [id])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookId Int
+  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
 }

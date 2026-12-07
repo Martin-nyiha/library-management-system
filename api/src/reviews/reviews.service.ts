@@ -24,7 +24,7 @@ export class ReviewsService {
     const reviews = await this.prisma.review.findMany({
       where: { bookId },
       orderBy: { createdAt: 'desc' },
-      include: { user: { select: { id: true } } },
+      include: { user: { select: { id: true, name: true } } },
     });
     const count = reviews.length;
     const average = count ? reviews.reduce((s, r) => s + r.rating, 0) / count : 0;

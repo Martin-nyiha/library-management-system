@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Link, useParams } from 'react-router-dom'
+import Reviews from '../components/Reviews.jsx'
 
 export default function BookDetail() {
   const { id } = useParams()
@@ -51,6 +52,8 @@ export default function BookDetail() {
       <p>Genre: {book.genre?.name ?? 'Unknown'}</p>
       <p>Total copies: {book.totalCopies}</p>
       <p>Available copies: {book.availableCopies}</p>
-    </main>
+      <Reviews bookId={id} />
+</main>
+    
   )
 }

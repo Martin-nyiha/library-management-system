@@ -29,7 +29,6 @@ export class BookingsService {
     const conflict = await this.prisma.booking.findFirst({
       where: {
         spaceId: dto.spaceId,
-        date,
         status: BookingStatus.CONFIRMED,
         startTime: { lt: endTime },
         endTime: { gt: startTime },
@@ -49,5 +48,9 @@ export class BookingsService {
     return this.prisma.booking.findMany({
       orderBy: { startTime: 'asc' },
     });
+  }
+
+  findSpaces() {
+    return this.prisma.space.findMany({ orderBy: { name: 'asc' } });
   }
 }

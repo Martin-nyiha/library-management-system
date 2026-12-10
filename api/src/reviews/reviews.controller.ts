@@ -5,10 +5,6 @@ import { CreateReviewDto } from './dto/create-review.dto';
 interface AuthRequest {
   user: { userId: number; role: string };
 }
-interface AuthRequest {
-  user: { userId: number; role: string };
-}
-
 @Controller()
 export class ReviewsController {
   constructor(private reviews: ReviewsService) {}

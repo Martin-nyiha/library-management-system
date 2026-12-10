@@ -22,6 +22,10 @@ export class BookingsController {
   create(@Req() req: any, @Body() dto: CreateBookingDto) {
     return this.service.create(req.user.userId, dto);
   }
+    @Get('spaces')
+  findSpaces() {
+    return this.service.findSpaces();
+  }
 }
 
 // Admin (librarian-only) routes

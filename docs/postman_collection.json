@@ -9,14 +9,15 @@
     { "key": "token", "value": "" },
     { "key": "bookId", "value": "1" },
     { "key": "genreId", "value": "1" },
-    { "key": "genreSlug", "value": "sample-genre" }
+    { "key": "genreSlug", "value": "sample-genre" },
+    { "key": "patronPassword", "value": "" }
   ],
   "item": [
     {
       "name": "Auth",
       "item": [
-        { "name": "Register patron", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Patron\",\n  \"email\": \"patron@example.com\",\n  \"password\": \"password123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/register" } },
-        { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"password123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/login" } }
+        { "name": "Register patron", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sample Patron\",\n  \"email\": \"patron@example.com\",\n  \"password\": \"{{patronPassword}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/register" } },
+        { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"{{patronPassword}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/auth/login" } }
       ]
     },
     {

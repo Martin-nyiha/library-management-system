@@ -1,8 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useReadingList } from '../context/ReadingListContext.jsx'
 
 export default function Navbar() {
   const { readingList } = useReadingList()
+
+  // Reading the location makes the navbar redraw on every page change,
+  // so the menu always matches the current login state.
+  useLocation()
+  const isLoggedIn = Boolean(localStorage.getItem('accessToken'))
 
   function handleLogout() {
     localStorage.removeItem('accessToken')
@@ -17,14 +22,20 @@ export default function Navbar() {
         My Reading List ({readingList.length})
       </Link>
       {' | '}
-      <Link to="/login">Log in</Link>
-      {' | '}
-      <Link to="/register">Register</Link>
-      {' | '}
-      <Link to="/space-booking">Book a study space</Link>
-      <button type="button" onClick={handleLogout}>
-        Log out
-      </button>
+      {isLoggedIn ? (
+        <>
+          <Link to="/space-booking">Book a study space</Link>
+          <button type="button" onClick={handleLogout}>
+            Log out
+          </button>
+        </>
+      ) : (
+        <>
+          <Link to="/login">Log in</Link>
+          {' | '}
+          <Link to="/register">Register</Link>
+        </>
+      )}
     </nav>
   )
 }

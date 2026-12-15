@@ -1,6 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API_URL = import.meta.env.VITE_API_URL
+
+function getAuthHeaders() {
+  const token = localStorage.getItem('accessToken')
+  return token ? { Authorization: `Bearer ${token}` } : null
+}
 
 export default function SpaceBookingPage() {
+  const [spaces, setSpaces] = useState([])
   const [form, setForm] = useState({
     spaceId: '',
     date: '',
@@ -8,6 +17,20 @@ export default function SpaceBookingPage() {
     endTime: '',
   })
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    const headers = getAuthHeaders()
+    if (!headers) {
+      setMessage('Please log in to book a study space.')
+      return
+    }
+
+    axios
+      .get(`${API_URL}/bookings/spaces`, { headers })
+      .then((response) => setSpaces(response.data))
+      .catch(() => setMessage('Could not load study spaces. Please try again.'))
+  }, [])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -15,7 +38,7 @@ export default function SpaceBookingPage() {
     setMessage('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (form.endTime <= form.startTime) {
@@ -23,7 +46,40 @@ export default function SpaceBookingPage() {
       return
     }
 
-    setMessage('Your booking form is complete. Booking submission is not connected yet.')
+    const headers = getAuthHeaders()
+    if (!headers) {
+      setMessage('Please log in to book a study space.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await axios.post(
+        `${API_URL}/bookings`,
+        {
+          spaceId: Number(form.spaceId),
+          date: form.date,
+          startTime: new Date(`${form.date}T${form.startTime}`).toISOString(),
+          endTime: new Date(`${form.date}T${form.endTime}`).toISOString(),
+        },
+        { headers },
+      )
+      setMessage('Booking confirmed!')
+      setForm({ spaceId: '', date: '', startTime: '', endTime: '' })
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setMessage('Your session has expired. Please log in again.')
+      } else {
+        const apiMessage = error.response?.data?.message
+        setMessage(
+          Array.isArray(apiMessage)
+            ? apiMessage.join(', ')
+            : apiMessage || 'Booking failed. Please try again.',
+        )
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -40,8 +96,11 @@ export default function SpaceBookingPage() {
           required
         >
           <option value="">Select a study space</option>
-          <option value="1">Room A — 4 seats</option>
-          <option value="2">Room B — 8 seats</option>
+          {spaces.map((space) => (
+            <option key={space.id} value={space.id}>
+              {space.name} — {space.capacity} seats
+            </option>
+          ))}
         </select>
 
         <label htmlFor="date">Date</label>
@@ -74,7 +133,9 @@ export default function SpaceBookingPage() {
           required
         />
 
-        <button type="submit">Request booking</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Booking...' : 'Request booking'}
+        </button>
       </form>
 
       {message && <p role="status">{message}</p>}
